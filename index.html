@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ReframeCam — Film once. Reframe by intent.</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Sora:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #060608;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 48px 48px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 28px 20px;
+            position: relative;
+            overflow-x: hidden;
+            color: #c8cdd4;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            background:
+                radial-gradient(ellipse 90% 55% at 50% -15%, rgba(94, 234, 212, 0.14), transparent 55%),
+                radial-gradient(ellipse 50% 40% at 100% 100%, rgba(167, 139, 250, 0.08), transparent 50%),
+                radial-gradient(ellipse 40% 35% at 0% 90%, rgba(251, 113, 133, 0.05), transparent 45%);
+        }
+
+        .container {
+            background: linear-gradient(165deg, rgba(18, 20, 28, 0.94) 0%, rgba(8, 9, 12, 0.98) 100%);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow:
+                0 0 0 1px rgba(94, 234, 212, 0.06) inset,
+                0 40px 100px rgba(0, 0, 0, 0.65);
+            max-width: 640px;
+            width: 100%;
+            padding: 40px 36px;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .viewfinder {
+            width: 96px;
+            height: 96px;
+            margin: 0 auto 22px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 16px;
+            background: linear-gradient(145deg, rgba(94, 234, 212, 0.12) 0%, rgba(167, 139, 250, 0.08) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .viewfinder::before,
+        .viewfinder::after {
+            content: "";
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            border-color: rgba(94, 234, 212, 0.65);
+            border-style: solid;
+        }
+
+        .viewfinder::before {
+            top: 8px;
+            left: 8px;
+            border-width: 2px 0 0 2px;
+        }
+
+        .viewfinder::after {
+            bottom: 8px;
+            right: 8px;
+            border-width: 0 2px 2px 0;
+        }
+
+        .viewfinder span.corner-tr,
+        .viewfinder span.corner-bl {
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            border-color: rgba(94, 234, 212, 0.45);
+            border-style: solid;
+        }
+
+        .viewfinder span.corner-tr {
+            top: 8px;
+            right: 8px;
+            border-width: 2px 2px 0 0;
+        }
+
+        .viewfinder span.corner-bl {
+            bottom: 8px;
+            left: 8px;
+            border-width: 0 0 2px 2px;
+        }
+
+        h1 {
+            font-family: 'Sora', sans-serif;
+            font-size: 1.85rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            margin-bottom: 6px;
+            line-height: 1.12;
+            color: #f4f5f7;
+        }
+
+        h1 .brand {
+            background: linear-gradient(105deg, #5eead4 0%, #a78bfa 45%, #fb7185 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .tagline {
+            font-family: 'Sora', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #94a3b8;
+            letter-spacing: 0.02em;
+            margin-bottom: 22px;
+        }
+
+        .badges {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+
+        .badge {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #94a3b8;
+            padding: 7px 12px;
+            border-radius: 999px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .badge.accent {
+            border-color: rgba(94, 234, 212, 0.35);
+            color: #5eead4;
+        }
+
+        .description {
+            text-align: left;
+            color: #9ca3af;
+            line-height: 1.78;
+            font-size: 0.96rem;
+            margin-bottom: 22px;
+        }
+
+        .description strong {
+            color: #e5e7eb;
+            font-weight: 600;
+        }
+
+        .panel {
+            text-align: left;
+            background: rgba(0, 0, 0, 0.35);
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            padding: 20px 22px;
+            margin-bottom: 22px;
+        }
+
+        .panel h3 {
+            font-family: 'Sora', sans-serif;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #5eead4;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        .panel ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .panel li {
+            color: #9ca3af;
+            padding: 6px 0 6px 22px;
+            position: relative;
+            font-size: 0.92rem;
+            line-height: 1.55;
+        }
+
+        .panel li::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0.72em;
+            width: 6px;
+            height: 6px;
+            border-radius: 1px;
+            background: linear-gradient(135deg, #5eead4, #a78bfa);
+        }
+
+        .features {
+            text-align: left;
+            margin-bottom: 28px;
+        }
+
+        .features h3 {
+            font-family: 'Sora', sans-serif;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #a78bfa;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        .features ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .features li {
+            color: #9ca3af;
+            padding: 8px 0 8px 26px;
+            position: relative;
+            font-size: 0.93rem;
+            line-height: 1.58;
+        }
+
+        .features li::before {
+            content: "▸";
+            position: absolute;
+            left: 0;
+            color: #5eead4;
+            font-size: 0.85rem;
+            top: 8px;
+        }
+
+        .app-store-button {
+            display: inline-block;
+            background: linear-gradient(135deg, #0d9488 0%, #4c1d95 100%);
+            color: #f8fafc;
+            padding: 15px 36px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-size: 0.98rem;
+            font-weight: 700;
+            font-family: 'Sora', sans-serif;
+            letter-spacing: 0.01em;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+        }
+
+        .app-store-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 22px 50px rgba(94, 234, 212, 0.12);
+            color: #fff;
+        }
+
+        .footer {
+            margin-top: 28px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            font-size: 0.84rem;
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        .footer a {
+            color: #5eead4;
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+            color: #99f6e4;
+        }
+
+        @media (max-width: 600px) {
+            h1 { font-size: 1.5rem; }
+            .container { padding: 32px 22px; }
+            .viewfinder { width: 84px; height: 84px; }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="viewfinder" aria-hidden="true">
+            <span class="corner-tr"></span>
+            <span class="corner-bl"></span>
+        </div>
+        <h1><span class="brand">ReframeCam</span></h1>
+        <p class="tagline">Film once. Reframe by intent.</p>
+
+        <div class="badges">
+            <span class="badge accent">Free</span>
+            <span class="badge">Photo &amp; Video</span>
+            <span class="badge">iPhone &amp; iPad</span>
+            <span class="badge">4+</span>
+        </div>
+
+        <div class="description">
+            <p>Go beyond simple aspect ratios. <strong>ReframeCam</strong> helps you take one recording and shape it for hooks, tutorials, product shots, testimonials, and more—while keeping what matters visible on screen. Instead of only asking whether a clip should be 9:16 or 1:1, it helps you ask whether the framing serves the <strong>goal</strong>: a punchy hook, clear hands in a demo, a product that stays hero, or safe room for on-screen text.</p>
+        </div>
+
+        <div class="panel">
+            <h3>Core loop</h3>
+            <ul>
+                <li>Import a single source video and branch into multiple reframed outputs.</li>
+                <li>Export vertical, square, landscape, and social-ready versions in one workflow.</li>
+                <li>Compare takes side by side as intent and framing logic change the feel of the same clip.</li>
+                <li>Preview interactively—crop stability, safe zones, and whether the message still reads—before you export.</li>
+            </ul>
+        </div>
+
+        <div class="features">
+            <h3>What sets it apart</h3>
+            <ul>
+                <li><strong>Intent reframing</strong> — Reframe by purpose (hook, tutorial, product demo, testimonial, before/after, talking head, and more), not only by ratio.</li>
+                <li><strong>Message-safe zones</strong> — Visual guidance for face, product, hands, subtitle space, and comparison areas so crops stay understandable.</li>
+                <li><strong>Built for real creators</strong> — Social editors, marketers, educators, coaches, and anyone who needs one master take to work everywhere.</li>
+                <li><strong>No paywall on essentials</strong> — Core reframing features are available without locking the basics behind a subscription.</li>
+            </ul>
+        </div>
+
+        <a href="https://apps.apple.com/us/app/reframecam/id6762052433?uo=4" class="app-store-button" target="_blank" rel="noopener noreferrer">
+            Download on the App Store
+        </a>
+
+        <div class="footer">
+            <a href="privacy.html">Privacy</a>
+        </div>
+    </div>
+</body>
+
+</html>

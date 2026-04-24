@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy — ReframeCam</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #030304;
+            color: #9ca3af;
+            line-height: 1.72;
+            min-height: 100vh;
+        }
+
+        .scanline {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 2;
+            opacity: 0.04;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 2px,
+                rgba(255, 255, 255, 0.06) 2px,
+                rgba(255, 255, 255, 0.06) 3px
+            );
+        }
+
+        .wrap {
+            max-width: 680px;
+            margin: 0 auto;
+            padding: 48px 24px 80px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .doc-header {
+            border-left: 3px solid;
+            border-image: linear-gradient(180deg, #5eead4, #a78bfa) 1;
+            padding-left: 22px;
+            margin-bottom: 44px;
+        }
+
+        .doc-header .label {
+            font-family: 'Sora', sans-serif;
+            font-size: 0.65rem;
+            font-weight: 800;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: #5eead4;
+            margin-bottom: 10px;
+        }
+
+        .doc-header h1 {
+            font-family: 'Sora', sans-serif;
+            font-size: clamp(1.6rem, 4vw, 2rem);
+            font-weight: 800;
+            color: #f1f5f9;
+            letter-spacing: -0.03em;
+            line-height: 1.15;
+            margin-bottom: 8px;
+        }
+
+        .doc-header .sub {
+            font-size: 0.95rem;
+            color: #64748b;
+            font-weight: 500;
+        }
+
+        .status-strip {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 40px;
+        }
+
+        .pill {
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            padding: 8px 14px;
+            border-radius: 6px;
+            background: rgba(94, 234, 212, 0.1);
+            color: #5eead4;
+            border: 1px solid rgba(94, 234, 212, 0.25);
+        }
+
+        article {
+            margin-bottom: 36px;
+        }
+
+        article h2 {
+            font-family: 'Sora', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: #a78bfa;
+            margin-bottom: 12px;
+        }
+
+        article p {
+            font-size: 0.97rem;
+            margin-bottom: 12px;
+        }
+
+        article p:last-child {
+            margin-bottom: 0;
+        }
+
+        article strong {
+            color: #e2e8f0;
+            font-weight: 600;
+        }
+
+        .inset {
+            margin-top: 14px;
+            padding: 18px 20px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            font-size: 0.94rem;
+        }
+
+        dl {
+            margin-top: 16px;
+            display: grid;
+            gap: 14px;
+        }
+
+        dt {
+            font-family: 'Sora', sans-serif;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: #5eead4;
+        }
+
+        dd {
+            font-size: 0.94rem;
+            margin: 4px 0 0;
+            padding-bottom: 14px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        dl dd:last-of-type {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .rule-list {
+            list-style: none;
+            margin-top: 14px;
+            counter-reset: r;
+        }
+
+        .rule-list li {
+            position: relative;
+            padding: 12px 0 12px 0;
+            padding-left: 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            font-size: 0.95rem;
+        }
+
+        .rule-list li:first-child {
+            border-top: none;
+        }
+
+        .rule-list li::before {
+            counter-increment: r;
+            content: counter(r, decimal-leading-zero);
+            font-family: 'Sora', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 800;
+            color: #475569;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .nav-back {
+            margin-top: 52px;
+            text-align: left;
+        }
+
+        .nav-back a {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'Sora', sans-serif;
+            font-weight: 700;
+            font-size: 0.88rem;
+            color: #94a3b8;
+            text-decoration: none;
+            padding: 10px 0;
+            border-bottom: 2px solid transparent;
+            transition: color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .nav-back a:hover {
+            color: #5eead4;
+            border-bottom-color: rgba(94, 234, 212, 0.5);
+        }
+
+        @media (max-width: 520px) {
+            .wrap { padding: 36px 18px 64px; }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="scanline" aria-hidden="true"></div>
+
+    <div class="wrap">
+        <header class="doc-header">
+            <p class="label">In-app privacy notice</p>
+            <h1>ReframeCam</h1>
+            <p class="sub">Plain-language summary for users of the iOS and iPadOS app.</p>
+        </header>
+
+        <div class="status-strip">
+            <span class="pill">App Store labels apply</span>
+            <span class="pill">April 2026</span>
+        </div>
+
+        <article>
+            <h2>Snapshot</h2>
+            <p>This notice describes how privacy expectations line up with <strong>ReframeCam</strong> as distributed on the App Store. It is not a substitute for Apple’s system disclosures or for the official <strong>App Privacy</strong> section on the product page, which reflects what the publisher declares to Apple.</p>
+        </article>
+
+        <article>
+            <h2>Collection posture</h2>
+            <p>According to the current App Store listing, the app is labeled under <strong>Data Not Collected</strong> for the categories Apple uses in App Privacy—that is, no personal data is reported as being collected through those standardized disclosures.</p>
+            <div class="inset">
+                Store labels can change when the app updates. For authoritative detail, open <strong>ReframeCam</strong> on the App Store and read the latest <strong>App Privacy</strong> panel before you install or after each update.
+            </div>
+        </article>
+
+        <article>
+            <h2>Topics in brief</h2>
+            <dl>
+                <dt>Media you import</dt>
+                <dd>Video you bring into ReframeCam is processed so you can preview reframes and export versions. How long material remains on-device depends on how you use the app and on iOS storage behaviour; this page does not describe a separate cloud pipeline run by the app.</dd>
+
+                <dt>Apple platform services</dt>
+                <dd>Installation, updates, diagnostics you choose to share with Apple, and iCloud or backup features (if you enable them at the system level) are governed by Apple’s own policies and device settings—not by this standalone notice.</dd>
+
+                <dt>Age band</dt>
+                <dd>The storefront rating shown for the app is <strong>4+</strong>. Guardians can rely on Screen Time and Family Sharing controls built into iOS and iPadOS to manage installs and purchases.</dd>
+            </dl>
+        </article>
+
+        <article>
+            <h2>Practical expectations</h2>
+            <ul class="rule-list">
+                <li>Privacy-related claims on this page are informational; the App Store “App Privacy” section remains the primary reference for what the publisher submits to Apple.</li>
+                <li>If a future release introduces analytics, accounts, or cloud features, the store labels and this summary may need to diverge until both are refreshed—check the listing after each update.</li>
+                <li>For product feedback or issues with the published build, use the support and reporting tools Apple surfaces on the App Store listing for this app.</li>
+            </ul>
+        </article>
+
+        <nav class="nav-back">
+            <a href="index.html">← ReframeCam overview</a>
+        </nav>
+    </div>
+</body>
+
+</html>
